@@ -1,7 +1,16 @@
-# TITLE
+# Order book simulator
 ## SubTitle!
 
-This file is where you will capture details about your 210 project. 
+An order book lists all the buy and sell offers of a stock, and the history of completed transactions.
+
+Each order book has:
+- A function to add Buy orders which countain the bid price, the quantity, the time...
+- A function to add Sell orders which contain the ask price, the quantity, the time...
+- A function to get A history of completed transaction which is a pair of buy and sell orders.
+- A function to get the highest bid.
+- A function to get the lowest ask.
+
+
 
 ### Project Specification
 
