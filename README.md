@@ -1,24 +1,10 @@
 # Order book simulator
 ## Description
 
-An order book lists all the buy and sell orders of a stock or finanacial objects, and the history of completed transactions. 
-
-Each order book has:
-- A name
-- A function to add Buy orders which countain the bid price, the quantity, the time...
-- A function to add Sell orders which contain the ask price, the quantity, the time...
-- A function to get A history of completed transaction which is a pair of buy and sell orders.
-- A function to get the highest bid, if tied, earlier time stamp win.
-- A function to get the lowest ask, if tied, earlier time stamp win.
-- An overview function that gives the highest bid, lowest ask, volume of bid and ask (in quantity and in total value)
-
-Needs fix: The timestamp system is completly based on trust, we trust the user to input the real time. This should be changed to a system where the timestamp is automatic, or the timestamp could be unrelated to time and just be the number your order is (ie. 3 for third order of the day).
-
-An idea for now, but I could have a function that "closes" the order book and automatically completes the best transaction possible to maximize profit.
-
-An other idea: based on all the orders available, a optimal price should be calculated. 
+An order book lists all the bid (buy) and ask (sell) orders of a stock or finanacial objects, and the history of completed transactions. This application is for market makers, traders, investors. It allows market makers to create order books, and traders and investors to put up ask and bid orders in order to buy and sell stocks. I also has features to get a general analytics of the orderbook or pull a list of top orders.
 
 ## User Interview
+
 
 
 ## User stories

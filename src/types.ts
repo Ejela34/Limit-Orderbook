@@ -11,11 +11,11 @@ export type orderType = "bid" | "ask";
  * Price > 0
  * Quantity > 0 and a full number
  * Timestamp >= 0 and a full number
- * 
+ *
  * Value is price * quantity
  * price is the price for one unit
  */
-export type order = { type: orderType; price: number; quantity: number; value: number, timestamp: number };
+export type order = { type: orderType; price: number; quantity: number; value: number; timestamp: number };
 
 export type transaction = { bid: order; ask: order };
 

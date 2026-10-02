@@ -54,11 +54,11 @@ export function addOrder(
  */
 export function getSummary(orderbook: Orderbook): Result<summary, string> {
 	if (orderbook.bids.length === 0) {
-		return {ok: false, error: "No bid orders in the book"}
+		return { ok: false, error: "No bid orders in the book" };
 	}
 	if (orderbook.asks.length === 0) {
-		return {ok: false, error: "No ask orders in the book"}
-	} 
+		return { ok: false, error: "No ask orders in the book" };
+	}
 
 	const bestBid = orderbook.bids.reduce((best, current) => {
 		if (current.price > best.price) {
@@ -93,57 +93,59 @@ export function getSummary(orderbook: Orderbook): Result<summary, string> {
 	const asksTotalPrice = orderbook.asks.reduce((total, current) => total + current.value, 0);
 
 	// Returning summary
-	return {ok: true, value: {
-		bestBid: bestBid,
-		bestAsk: bestAsk,
-		bidsQuantity: bidsQuantity,
-		asksQuantity: asksQuantity,
-		bidsTotalPrice: bidsTotalPrice,
-		asksTotalPrice: asksTotalPrice,
-	}};
+	return {
+		ok: true,
+		value: {
+			bestBid: bestBid,
+			bestAsk: bestAsk,
+			bidsQuantity: bidsQuantity,
+			asksQuantity: asksQuantity,
+			bidsTotalPrice: bidsTotalPrice,
+			asksTotalPrice: asksTotalPrice,
+		},
+	};
 }
 
 /**
  * Return true if the price can match the order.
- * 
+ *
  * Preconditions:
  * Price is a positive number
- * 
+ *
  * @param order an order
  * @param price the price
  * @returns boolean
  */
-export function canMatch(order: order, price: number): Result<boolean,string> {
+export function canMatch(order: order, price: number): Result<boolean, string> {
 	if (price <= 0) {
-		return {ok: false, error: "Price has to be greater than 0"}
+		return { ok: false, error: "Price has to be greater than 0" };
 	}
 	if (order.type === "bid") {
-		return {ok: true, value: (price <= order.price)}
+		return { ok: true, value: price <= order.price };
 	} else {
-		return {ok: true, value: (price >= order.price)}
+		return { ok: true, value: price >= order.price };
 	}
 }
 
 /**
- * Returns the top n bid or ask orders in the book 
+ * Returns the top n bid or ask orders in the book
  */
-export function viewTopOrders(orderbook: Orderbook, side: orderType, count: number): Result<order[],string> {
+export function viewTopOrders(orderbook: Orderbook, side: orderType, count: number): Result<order[], string> {
 	if (count <= 0 || !Number.isInteger(count)) {
-		return {ok: false, error: "count needs to be a positive integer"}
+		return { ok: false, error: "count must be a positive integer" };
 	} else {
 		if (side === "bid") {
-			const bidSorted = orderbook.bids.toSorted((a: order, b: order) => b.price - a.price)
+			const bidSorted = orderbook.bids.toSorted((a: order, b: order) => b.price - a.price);
 			if (count >= bidSorted.length) {
-				return {ok: true, value: bidSorted}
+				return { ok: true, value: bidSorted };
 			}
-			return {ok: true, value: bidSorted.slice(0, count)} 
+			return { ok: true, value: bidSorted.slice(0, count) };
 		} else {
-			const askSorted = orderbook.asks.toSorted((a: order, b: order) => a.price - b.price)
+			const askSorted = orderbook.asks.toSorted((a: order, b: order) => a.price - b.price);
 			if (count >= askSorted.length) {
-				return {ok: true, value: askSorted}
-			} 
-			return {ok: true, value: askSorted.slice(0, count)}
+				return { ok: true, value: askSorted };
+			}
+			return { ok: true, value: askSorted.slice(0, count) };
 		}
-
 	}
 }
