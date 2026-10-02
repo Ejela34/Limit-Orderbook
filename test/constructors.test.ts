@@ -63,7 +63,7 @@ describe("getSummary", () => {
 	test("empty orderbook", () => {
 		const testOrderbook = makeOrderbook("Test Orderbook");
         const result = getSummary(testOrderbook)
-		expect(result).toEqual({bestBid: undefined, bestAsk: undefined, bidsQuantity: 0, asksQuantity: 0, bidsTotalPrice: 0, asksTotalPrice: 0});
+		expect(result).toEqual({ok: false, error: "No bid orders in the book"});
 	});
 });
 
@@ -74,26 +74,34 @@ const sampleAsk: order = {type: "ask", price: 100, quantity: 1, value: 100, time
 describe("canMatch", () => {
 	test("above bid", () => {
         const result = canMatch(sampleBid, 101)
-		expect(result).toEqual(false);
+		expect(result).toEqual({ok: true, value: false});
 	});
     test("at bid", () => {
         const result = canMatch(sampleBid, 100)
-		expect(result).toEqual(true);
+		expect(result).toEqual({ok: true, value: true});
 	});
     test("below bid", () => {
         const result = canMatch(sampleBid, 99)
-		expect(result).toEqual(true);
+		expect(result).toEqual({ok: true, value: true});
 	});
     test("above ask", () => {
         const result = canMatch(sampleAsk, 101)
-		expect(result).toEqual(true);
+		expect(result).toEqual({ok: true, value: true});
 	});
     test("at ask", () => {
         const result = canMatch(sampleAsk, 100)
-		expect(result).toEqual(true);
+		expect(result).toEqual({ok: true, value: true});
 	});
     test("below ask", () => {
         const result = canMatch(sampleAsk, 99)
-		expect(result).toEqual(false);
+		expect(result).toEqual({ok: true, value: false});
+	});
+    test("invalid price", () => {
+        const result = canMatch(sampleAsk, 0)
+		expect(result).toEqual({ok: false, error: "Price has to be greater than 0"});
+	});
+    test("invalid price 2", () => {
+        const result = canMatch(sampleAsk, -1)
+		expect(result).toEqual({ok: false, error: "Price has to be greater than 0"});
 	});
 });

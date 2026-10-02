@@ -26,18 +26,22 @@ An other idea: based on all the orders available, a optimal price should be calc
 ### Story 1: Viewing available orders
 #### Statement
 
-> As a trader, I would like to be able to view available orders (bid and ask) on the market, so that I can find the best trades possible.
+> As a trader, I would like to view the top N orders on either side of the book so that I can see who I'm trading against whitout going through the whole book.
 
 #### Success Criteria:
 
-* Given an orderbook, I should be able to see the list of bid and ask orders.
+* Given an orderbook and a count smaller than the amount of orders in the book, I will recieve the list of the top N orders in the book.
+* Given an orderbook and a count greater than the amount of orders in the book, I will recieve the list of all orders in the book.
+* Given an orderbook and a count of 1, I will get the best order in the book.
 
 #### Error Criteria:
+
+* If I input an count  <= 0 or that is not an integer, I will get an error message.
 
 ### Story 2: Adding orders to the book
 #### Statement:
 
-> As the owner of a stock, I would like to be able to put it on the orderbook in order to sell my stock.
+> As the owner of a stock, I would like to be able to put an ask order on the orderbook, in order to sell my stock.
 
 #### Success Criteria:
 
@@ -45,18 +49,20 @@ An other idea: based on all the orders available, a optimal price should be calc
 
 #### Error Criteria:
 
-* If my price is not a positive number, I will get an error.
-* If my quantity is not a positive full number, I will get an error.
-* If my timestamp is not a positive full number, I will get an error.
+* If my price is not a positive number, when I try to add my order, I will get an error message.
+* If my quantity is not a positive full number, when I try to add my order, I will get an error message.
+* If my timestamp is not a positive full number, when I try to add my order, I will get an error message.
 
 ### Story 3: Finding the best deal possible
 #### Statement
 
-> As an investor, I want to be able to find the lowest ask offer in the orderbook, so that I can buy as cheap as possible.
+> As an investor, I would like to find if there is an ask offer matching my price, so that I can buy a stock.
 
 #### Success Criteria:
-
+* Given an ask order where the price is below or at my price, when I ask if the order matches, I should get true.
+* Given an ask order where the price is above my price, when I ask if the order matches, I should get false.
 #### Error Criteria:
+* Given a price that's not greater than 0, when I ask if the order matchs, I should get an error message.
 
 ### Story 4: Seeing the state of the market
 #### Statement:
@@ -68,9 +74,12 @@ An other idea: based on all the orders available, a optimal price should be calc
 * Given an orderBook, I can see the lowest ask
 * Given an orderBook, I can see the highest bid
 * Given an orderBook, I can see the amount of ask orders, in quantity and dollar amount
-* Given an orderBook, I can see the amount of ask orders, in quantity and dollar amount
+* Given an orderBook, I can see the amount of bid orders, in quantity and dollar amount
 
 #### Error Criteria:
+
+* Given an orderBook with no ask orders, when I ask for the best ask, I get an error message.
+* Given an orderBook with no bid orders, when I ask for the best bid, I get an error message.
 
 ### Project Specification
 
