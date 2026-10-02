@@ -5,11 +5,11 @@ An order book lists all the bid (buy) and ask (sell) orders of a stock or finana
 
 ## User Interview
 
-
+From interviewing a trader, I found out that a feature that would be valuable for them would be to find the top bid or ask orders in the book. This helps the traders see the depth of the market. If the top five orders are all a similar price and have a big volume, then a trader is confident that buying or selling won't move the price too much. But if in the top five, the first order has a vastly different price and a small volume, then clearing that order could collapse the price of the stock. As a result of this interview, I added the viewTopOrders feature that allows the user to see the top bid or ask orders in the book.
 
 ## User stories
 
-### Story 1: Viewing available orders
+### Story 1: Viewing top orders
 #### Statement
 
 > As a trader, I would like to view the top N orders on either side of the book so that I can see who I'm trading against whitout going through the whole book.
@@ -39,7 +39,7 @@ An order book lists all the bid (buy) and ask (sell) orders of a stock or finana
 * If my quantity is not a positive full number, when I try to add my order, I will get an error message.
 * If my timestamp is not a positive full number, when I try to add my order, I will get an error message.
 
-### Story 3: Finding the best deal possible
+### Story 3: Finding matching orders
 #### Statement
 
 > As an investor, I would like to find if there is an ask offer matching my price, so that I can buy a stock.

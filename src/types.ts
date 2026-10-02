@@ -21,16 +21,16 @@ export type transaction = { bid: order; ask: order };
 
 /**
  * INVARIANT:
- * bestBid is the bid with the highest price, or null if there are no bids
- * bestAsk is the ask with the lowest price, or null if there are no asks
+ * bestBid is the bid with the highest price
+ * bestAsk is the ask with the lowest price
  * bidsQuanity is the sum of the quantities of all bids, so it is always >= 0 and a full number
  * asksQuantity is the sum of the quantities of all asks, so it is always >= 0 and a full number
  * bidsTotalPrice is the sum of the prices of all bids, so it is always >= 0
  * asksTotalPrice is the sum of the prices of all asks, so it is always >= 0
  */
 export type summary = {
-	bestBid: order | null;
-	bestAsk: order | null;
+	bestBid: order;
+	bestAsk: order;
 	bidsQuantity: number;
 	asksQuantity: number;
 	bidsTotalPrice: number;

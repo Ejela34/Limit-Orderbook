@@ -64,6 +64,15 @@ describe("getSummary", () => {
 		const result = getSummary(testOrderbook);
 		expect(result).toEqual({ ok: false, error: "No bid orders in the book" });
 	});
+    test("normal orderbook", () => {
+		const testOrderbook = makeOrderbook("Test Orderbook");
+		addOrder(testOrderbook, "bid", 10, 1, 0);
+		addOrder(testOrderbook, "bid", 12, 1, 1);
+		addOrder(testOrderbook, "bid", 2, 10, 3);
+        addOrder(testOrderbook, "ask", 11, 10, 7);
+		const result = getSummary(testOrderbook);
+		expect(result).toEqual({ ok: true, value: {bestBid: {type: "bid", price: 12, quantity: 1, value: 12, timestamp: 1 } ,bestAsk: {type: "ask", price: 11, quantity: 10, value: 110, timestamp: 7 }, bidsQuantity: 12, asksQuantity: 10, bidsTotalPrice: 42, asksTotalPrice: 110} });
+	});
 });
 
 const sampleBid: order = { type: "bid", price: 100, quantity: 1, value: 100, timestamp: 0 };
