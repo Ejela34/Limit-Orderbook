@@ -1,7 +1,7 @@
 # Order book simulator
 ## Description
 
-An order book lists all the buy and sell orders of a stock or finanacial objects, and the history of completed transactions.
+An order book lists all the buy and sell orders of a stock or finanacial objects, and the history of completed transactions. 
 
 Each order book has:
 - A name
