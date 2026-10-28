@@ -67,6 +67,22 @@ From interviewing a trader, I found out that a feature that would be valuable fo
 * Given an orderBook with no ask orders, when I ask for the best ask, I get an error message.
 * Given an orderBook with no bid orders, when I ask for the best bid, I get an error message.
 
+### Story 5: Closing
+#### Statement
+> As a stock exchange, I would like to be able to save the orderbook overnight so that orders not matched at closing are still available tomorrow at opening.
+#### Success Criteria
+* All orders on the book are saved are saved.
+#### Error Criteria
+* Throws an error if the directory to create the file on doesn't exist
+
+### Story 6: Opening
+#### Statement
+> As a stock exchange, I would like to be able to reopen the orderbook and load all the orders that were at the closing the previous day.
+#### Success Criteria
+* All orders from the previous open day are successfully loaded in the orderbook
+#### Error Criteria
+* Throws an error if the file of the previous open day is missing.
+
 ### Project Specification
 
 The project specifications can be found in [ELMS](https://elms.ltic.ubc.ca/#/2026w1/cpsc-210/project).

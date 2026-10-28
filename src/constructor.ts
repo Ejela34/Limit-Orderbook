@@ -20,29 +20,26 @@ export function makeOrderbook(name: string): Orderbook {
  * timestamp >= 0 and a full number
  *
  */
-export function addOrder(
-	orderbook: Orderbook,
-	type: orderType,
-	price: number,
-	quantity: number,
-	timestamp: number,
-): Result<void, string> {
+export function addOrder(orderbook: Orderbook, type: orderType, price: number, quantity: number): Result<void, string> {
 	if (price <= 0) {
 		return { ok: false, error: "Price must be greater than 0" };
 	}
 	if (quantity <= 0 || !Number.isInteger(quantity)) {
 		return { ok: false, error: "Quantity must be a positive integer" };
 	}
-	if (timestamp < 0 || !Number.isInteger(timestamp)) {
-		return { ok: false, error: "Timestamp must be a non-negative integer" };
-	}
-	const order: order = { type: type, price: price, quantity: quantity, value: price * quantity, timestamp: timestamp };
+	const newOrder: order = {
+		type: type,
+		price: price,
+		quantity: quantity,
+		value: price * quantity,
+		timestamp: Date.now(),
+	};
 	if (type === "bid") {
-		orderbook.bids.push(order);
+		orderbook.bids.push(newOrder);
 		return { ok: true, value: undefined };
 	}
 	if (type === "ask") {
-		orderbook.asks.push(order);
+		orderbook.asks.push(newOrder);
 		return { ok: true, value: undefined };
 	} else {
 		return { ok: false, error: "Type must be 'bid' or 'ask'" };
@@ -112,18 +109,18 @@ export function getSummary(orderbook: Orderbook): Result<summary, string> {
  * Preconditions:
  * Price is a positive number
  *
- * @param order an order
+ * @param toMatch the order to match
  * @param price the price
  * @returns boolean
  */
-export function canMatch(order: order, price: number): Result<boolean, string> {
+export function canMatch(toMatch: order, price: number): Result<boolean, string> {
 	if (price <= 0) {
 		return { ok: false, error: "Price has to be greater than 0" };
 	}
-	if (order.type === "bid") {
-		return { ok: true, value: price <= order.price };
+	if (toMatch.type === "bid") {
+		return { ok: true, value: price <= toMatch.price };
 	} else {
-		return { ok: true, value: price >= order.price };
+		return { ok: true, value: price >= toMatch.price };
 	}
 }
 

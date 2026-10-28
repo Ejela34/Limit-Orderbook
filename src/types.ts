@@ -1,10 +1,5 @@
-/**
- * INVARIANT:
- * bids and ask are in chronological order
- */
-export type Orderbook = { name: string; bids: order[]; asks: order[]; transactions: transaction[] };
 
-export type orderType = "bid" | "ask";
+export type OrderType = "bid" | "ask";
 
 /**
  * INVARIANT:
@@ -15,9 +10,9 @@ export type orderType = "bid" | "ask";
  * Value is price * quantity
  * price is the price for one unit
  */
-export type order = { type: orderType; price: number; quantity: number; value: number; timestamp: number };
+export type Order = { type: OrderType; price: number; quantity: number; value: number; timestamp: number };
 
-export type transaction = { bid: order; ask: order };
+export type Transaction = { bid: Order; ask: Order };
 
 /**
  * INVARIANT:
@@ -28,11 +23,27 @@ export type transaction = { bid: order; ask: order };
  * bidsTotalPrice is the sum of the prices of all bids, so it is always >= 0
  * asksTotalPrice is the sum of the prices of all asks, so it is always >= 0
  */
-export type summary = {
-	bestBid: order;
-	bestAsk: order;
+export type Summary = {
+	bestBid: Order;
+	bestAsk: Order;
 	bidsQuantity: number;
 	asksQuantity: number;
 	bidsTotalPrice: number;
 	asksTotalPrice: number;
 };
+
+
+/**
+ * Time-in-force (TIF) instructions
+ * 
+ * Day : The order expires at the end of the day
+ * GTC, Good till canceled : The order is good untill canceled
+ * GTC, Good till date : The order is good untill an expiration date
+ * IOC, Immediate or cancel : Fills whatever it can right now
+ * FOK, Fill or kill : Fills fully right now, or cancels
+ * AON, All or none :  Needs a complete fill but can stay on the book
+ * 
+ */
+//export type TIF = "Day" | "GTC" | "GTD" | "IOC" | "FOK" | "AON"
+
+export type Clock = () => number;
