@@ -79,9 +79,10 @@ From interviewing a trader, I found out that a feature that would be valuable fo
 #### Statement
 > As a stock exchange, I would like to be able to reopen the orderbook and load all the orders that were at the closing the previous day.
 #### Success Criteria
-* All orders from the previous open day are successfully loaded in the orderbook
+* All orders from the previous open day are successfully loaded in the orderbook.
+* Creates a blank book if there is no previous file.
 #### Error Criteria
-* Throws an error if the file of the previous open day is missing.
+* Throws an error if the file of the previous open day is malformed.
 
 ### Story 7:
 #### Statement
@@ -89,7 +90,7 @@ From interviewing a trader, I found out that a feature that would be valuable fo
 #### Success Criteria
 * When posting an order, it is possible to choose between different types such as "good till date" or "good till cancel" or "fill or kill" ...
 #### Error Criteria
-* Error if type is no one of the listed types
+* Error if type is no one of the listed types.
 
 ### Story 8:
 #### Statement
