@@ -15,6 +15,7 @@ describe("makeOrderbook", () => {
 			asks: [],
 			transactions: [],
 			now: Date.now,
+			nextOrderId: 1,
 		});
 	});
 });
@@ -24,7 +25,14 @@ describe("addOrder", () => {
 		const testOrderbook = new Orderbook("Test Orderbook");
 		const result = testOrderbook.addOrder("bid", 100, 10);
 
-		expect(result).toEqual({ ok: true, value: undefined });
+		expect(result).toEqual({ ok: true, value: { id: 1, transactions: [] } });
+	});
+	test("check that IDs go up", () => {
+		const testOrderbook = new Orderbook("Test Orderbook");
+		testOrderbook.addOrder("bid", 100, 10);
+		const result = testOrderbook.addOrder("bid", 100, 10);
+
+		expect(result).toEqual({ ok: true, value: { id: 2, transactions: [] } });
 	});
 	test("check that a valid order is actually added", () => {
 		const time = 1000;
@@ -34,17 +42,25 @@ describe("addOrder", () => {
 		const result = testOrderbook;
 		expect(result).toEqual({
 			name: "Test Orderbook",
-			bids: [{ type: "bid", price: 100, quantity: 10, value: 1000, timestamp: time }],
+			bids: [{ id: 1, type: "bid", price: 100, quantity: 10, value: 1000, timestamp: time }],
 			asks: [],
 			transactions: [],
 			now: clock,
+			nextOrderId: 2,
 		});
 	});
 	test("check that an invalid order does not change the order book", () => {
 		const testOrderbook = new Orderbook("Test Orderbook");
 		testOrderbook.addOrder("bid", -100, 10);
 		const result = testOrderbook;
-		expect(result).toEqual({ name: "Test Orderbook", bids: [], asks: [], transactions: [], now: Date.now });
+		expect(result).toEqual({
+			name: "Test Orderbook",
+			bids: [],
+			asks: [],
+			transactions: [],
+			now: Date.now,
+			nextOrderId: 1,
+		});
 	});
 	test("check invalid price", () => {
 		const testOrderbook = new Orderbook("Test Orderbook");
@@ -75,19 +91,33 @@ describe("getSummary", () => {
 		expect(result).toEqual({
 			ok: true,
 			value: {
-				bestBid: { type: "bid", price: 12, quantity: 1, value: 12, timestamp: 1000 },
-				bestAsk: { type: "ask", price: 11, quantity: 10, value: 110, timestamp: 1000 },
-				bidsQuantity: 12,
-				asksQuantity: 10,
-				bidsTotalPrice: 42,
-				asksTotalPrice: 110,
+				asksQuantity: 9,
+				asksTotalPrice: 99,
+				bestAsk: {
+					id: 4,
+					price: 11,
+					quantity: 9,
+					timestamp: 1000,
+					type: "ask",
+					value: 99,
+				},
+				bestBid: {
+					id: 1,
+					price: 10,
+					quantity: 1,
+					timestamp: 1000,
+					type: "bid",
+					value: 10,
+				},
+				bidsQuantity: 11,
+				bidsTotalPrice: 30,
 			},
 		});
 	});
 });
 
-const sampleBid: Order = { type: "bid", price: 100, quantity: 1, value: 100, timestamp: 0 };
-const sampleAsk: Order = { type: "ask", price: 100, quantity: 1, value: 100, timestamp: 0 };
+const sampleBid: Order = { id: 1, type: "bid", price: 100, quantity: 1, value: 100, timestamp: 0 };
+const sampleAsk: Order = { id: 1, type: "ask", price: 100, quantity: 1, value: 100, timestamp: 0 };
 
 describe("canMatch", () => {
 	test("above bid", () => {
@@ -142,7 +172,7 @@ describe("viewTopOrders", () => {
 		const result = testOrderbook.viewTopOrders("bid", 3);
 		expect(result).toEqual({
 			ok: true,
-			value: [{ type: "bid", price: 10, quantity: 1, value: 10, timestamp: time }],
+			value: [{ id: 1, type: "bid", price: 10, quantity: 1, value: 10, timestamp: time }],
 		});
 	});
 	test("count same", () => {
@@ -152,7 +182,7 @@ describe("viewTopOrders", () => {
 		const result = testOrderbook.viewTopOrders("bid", 1);
 		expect(result).toEqual({
 			ok: true,
-			value: [{ type: "bid", price: 10, quantity: 1, value: 10, timestamp: time }],
+			value: [{ id: 1, type: "bid", price: 10, quantity: 1, value: 10, timestamp: time }],
 		});
 	});
 	test("count smaller", () => {
@@ -163,7 +193,7 @@ describe("viewTopOrders", () => {
 		const result = testOrderbook.viewTopOrders("bid", 1);
 		expect(result).toEqual({
 			ok: true,
-			value: [{ type: "bid", price: 12, quantity: 1, value: 12, timestamp: 1000 }],
+			value: [{ id: 2, type: "bid", price: 12, quantity: 1, value: 12, timestamp: 1000 }],
 		});
 	});
 	test("count smaller 2", () => {
@@ -176,8 +206,8 @@ describe("viewTopOrders", () => {
 		expect(result).toEqual({
 			ok: true,
 			value: [
-				{ type: "bid", price: 12, quantity: 1, value: 12, timestamp: 1000 },
-				{ type: "bid", price: 10, quantity: 1, value: 10, timestamp: 1000 },
+				{ id: 2, type: "bid", price: 12, quantity: 1, value: 12, timestamp: 1000 },
+				{ id: 1, type: "bid", price: 10, quantity: 1, value: 10, timestamp: 1000 },
 			],
 		});
 	});

@@ -1,5 +1,4 @@
 import { Orderbook } from "../classes";
-import { viewTopOrders } from "../constructor";
 import { Result } from "../result";
 import { fail, type HttpRequest, type HttpResponse, type Route, respond } from "./framework/router";
 import { readJsonFile, writeJsonFile } from "./persistence";
@@ -74,7 +73,7 @@ export function getTopOrders(request: HttpRequest, service: AppService): HttpRes
 	if (request.query.side !== "bid" && request.query.side !== "ask") return fail(400, "bad side");
 	const count = wholeNumberParam(request.query.count, "count");
 	if (!count.ok) return fail(400, count.error);
-	const result = viewTopOrders(found, request.query.side, count.value);
+	const result = found.viewTopOrders(request.query.side, count.value);
 	if (!result.ok) return fail(400, result.error);
 	return respond(200, result.value);
 }

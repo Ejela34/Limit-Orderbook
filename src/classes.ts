@@ -1,11 +1,12 @@
 import { Result } from "./result";
-import { Clock, Order, OrderbookData, OrderType, Summary, Transaction } from "./types";
+import { AddOrderResult, Clock, Order, OrderbookData, OrderType, Summary, Transaction } from "./types";
 
 export class Orderbook {
 	public readonly name: string;
 	private readonly bids: Order[];
 	private readonly asks: Order[];
 	private readonly transactions: Transaction[];
+	private nextOrderId: number;
 
 	/**
 	 *
@@ -21,10 +22,17 @@ export class Orderbook {
 		this.asks = [];
 		this.transactions = [];
 		this.now = now;
+		this.nextOrderId = 1;
 	}
 
 	/**
-	 * Adds a new order to the book
+	 * Adds a new order to the book and matches it, if possible, with an order from the opposite side.
+	 *
+	 * Matching: the opposite side is walked in priority order (best price first,
+	 * then earliest id). Each order the new one can match trades at the RESTING
+	 * order's price, for the smaller of the two remaining quantities. Matching
+	 * stops when the new order is filled or the next order can't match. Whatever
+	 * quantity is left rests on the book.
 	 *
 	 * Invariants:
 	 *
@@ -34,32 +42,53 @@ export class Orderbook {
 	 * @param type bid or ask
 	 * @param price minimum sell ask or maximum bid
 	 * @param quantity
-	 * @returns void, or an error message if the invariants are broken
+	 * @returns the new order's id and the trades it caused, or an error message if the invariants are broken
 	 */
-	public addOrder(type: OrderType, price: number, quantity: number): Result<void, string> {
-		if (price <= 0) {
+	public addOrder(type: OrderType, price: number, quantity: number): Result<AddOrderResult, string> {
+		if (!Number.isFinite(price) || price <= 0) {
 			return { ok: false, error: "Price must be greater than 0" };
 		}
-		if (quantity <= 0 || !Number.isInteger(quantity)) {
+		if (quantity <= 0 || !Number.isInteger(quantity))
 			return { ok: false, error: "Quantity must be a positive integer" };
-		}
-		const newOrder: Order = {
+
+		const incoming: Order = {
+			id: this.nextOrderId,
 			type: type,
 			price: price,
 			quantity: quantity,
 			value: price * quantity,
 			timestamp: this.now(),
 		};
-		if (type === "bid") {
-			this.bids.push(newOrder);
-			return { ok: true, value: undefined };
+		this.nextOrderId += 1;
+		const own = type === "bid" ? this.bids : this.asks;
+		const opposite = type === "bid" ? this.asks : this.bids;
+		const made: Transaction[] = [];
+
+		for (const resting of opposite.toSorted(byPriority)) {
+			const matches = canMatch(incoming, resting.price);
+			if (!matches.ok || !matches.value) {
+				break;
+			}
+			const traded = Math.min(incoming.quantity, resting.quantity);
+			made.push({
+				bidId: type === "bid" ? incoming.id : resting.id,
+				askId: type === "ask" ? incoming.id : resting.id,
+				price: resting.price,
+				quantity: traded,
+				timestamp: this.now(),
+			});
+			fill(incoming, traded);
+			fill(resting, traded);
 		}
-		if (type === "ask") {
-			this.asks.push(newOrder);
-			return { ok: true, value: undefined };
-		} else {
-			return { ok: false, error: "Type must be 'bid' or 'ask'" };
+
+		removeFilled(opposite);
+		if (incoming.quantity > 0) {
+			own.push(incoming);
 		}
+		for (const transaction of made) {
+			this.transactions.push(transaction);
+		}
+		return { ok: true, value: { id: incoming.id, transactions: made } };
 	}
 
 	/**
@@ -87,6 +116,30 @@ export class Orderbook {
 				return { ok: true, value: askSorted.slice(0, count) };
 			}
 		}
+	}
+
+	/**
+	 * Cancels an open order. Orders that are fully filled are no longer open.
+	 *
+	 * @param id the id of the order to cancel
+	 * @returns the cancelled order (with its remaining quantity), or an error if no open order has that id
+	 */
+	public cancelOrder(id: number): Result<Order, string> {
+		for (const side of [this.bids, this.asks]) {
+			const index = side.findIndex((order: Order): boolean => order.id === id);
+			if (index >= 0) {
+				const [removed] = side.splice(index, 1);
+				return { ok: true, value: removed };
+			}
+		}
+		return { ok: false, error: "No open order with id " + id };
+	}
+
+	/**
+	 * @returns copies of every trade made so far, oldest first
+	 */
+	public viewTransactions(): Transaction[] {
+		return this.transactions.map((transaction: Transaction): Transaction => ({ ...transaction }));
 	}
 
 	/**
@@ -142,9 +195,10 @@ export class Orderbook {
 		return {
 			version: 1,
 			name: this.name,
+			nextOrderId: this.nextOrderId,
 			bids: this.bids.map((o) => ({ ...o })),
 			asks: this.asks.map((o) => ({ ...o })),
-			transactions: this.transactions.map((t) => ({ bid: { ...t.bid }, ask: { ...t.ask } })),
+			transactions: this.transactions.map((t: Transaction): Transaction => ({ ...t })),
 		};
 	}
 
@@ -152,7 +206,7 @@ export class Orderbook {
 		const book = new Orderbook(data.name, now);
 		for (const o of data.bids) book.bids.push({ ...o });
 		for (const o of data.asks) book.asks.push({ ...o });
-		for (const t of data.transactions) book.transactions.push({ bid: { ...t.bid }, ask: { ...t.ask } });
+		for (const t of data.transactions) book.transactions.push({ ...t });
 		return book;
 	}
 }
@@ -175,5 +229,35 @@ export function canMatch(toMatch: Order, price: number): Result<boolean, string>
 		return { ok: true, value: price <= toMatch.price };
 	} else {
 		return { ok: true, value: price >= toMatch.price };
+	}
+}
+
+/**
+ * Orders the book's priority: best price first, then earliest id.
+ * Both orders must be on the same side.
+ */
+function byPriority(a: Order, b: Order): number {
+	if (a.price !== b.price) {
+		return a.type === "bid" ? b.price - a.price : a.price - b.price;
+	}
+	return a.id - b.id;
+}
+
+/**
+ * Reduces an order's remaining quantity after a trade, keeping value in sync.
+ */
+function fill(order: Order, traded: number): void {
+	order.quantity -= traded;
+	order.value = order.price * order.quantity;
+}
+
+/**
+ * Removes every fully filled order (quantity 0) from the array, in place.
+ */
+function removeFilled(orders: Order[]): void {
+	for (let i = orders.length - 1; i >= 0; i--) {
+		if (orders[i].quantity === 0) {
+			orders.splice(i, 1);
+		}
 	}
 }

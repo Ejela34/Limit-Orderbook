@@ -9,9 +9,9 @@ export type OrderType = "bid" | "ask";
  * Value is price * quantity
  * price is the price for one unit
  */
-export type Order = { type: OrderType; price: number; quantity: number; value: number; timestamp: number };
+export type Order = { id: number; type: OrderType; price: number; quantity: number; value: number; timestamp: number };
 
-export type Transaction = { bid: Order; ask: Order };
+export type Transaction = { bidId: number; askId: number; price: number; quantity: number; timestamp: number };
 
 /**
  * INVARIANT:
@@ -49,7 +49,16 @@ export type Clock = () => number;
 export type OrderbookData = {
 	version: number;
 	name: string;
+	nextOrderId: number;
 	bids: Order[];
 	asks: Order[];
 	transactions: Transaction[];
 };
+
+/**
+ * What adding an order reports back.
+ *
+ * id is the id given to the new order
+ * transactions are the trades it caused immediately (empty if it just rests on the book)
+ */
+export type AddOrderResult = { id: number; transactions: Transaction[] };
