@@ -1,6 +1,7 @@
 import { Orderbook } from "../classes";
 import { Result } from "../result";
 import { fail, type HttpRequest, type HttpResponse, type Route, respond } from "./framework/router";
+import { bookPath, saveOrderbook } from "./orderbookpersistence";
 import { readJsonFile, writeJsonFile } from "./persistence";
 import type { AppService } from "./service";
 
@@ -47,21 +48,21 @@ function wholeNumberParam(text: string | undefined, name: string): Result<number
  * @param {AppService} service
  * @returns {HttpResponse}
  */
-export function postOrder(request: HttpRequest, service: AppService): HttpResponse {
-	const book = service.book;
-	if (request.query.type !== "bid" && request.query.type !== "ask") return fail(400, "bad type");
+export async function postOrder(request: HttpRequest, service: AppService): Promise<HttpResponse> {
+	if (request.query.type !== "bid" && request.query.type !== "ask") return fail(400, "type must be 'bid' or 'ask'");
 
 	const price = numberParam(request.query.price, "price");
 	if (!price.ok) return fail(400, price.error);
 	const quantity = wholeNumberParam(request.query.quantity, "quantity");
 	if (!quantity.ok) return fail(400, quantity.error);
-	const price1 = price.value;
-	const quantity1 = quantity.value;
 
-	const addorder = book.addOrder(request.query.type, price1, quantity1);
+	const added = service.book.addOrder(request.query.type, price.value, quantity.value);
+	if (!added.ok) return fail(400, added.error);
 
-	if (!addorder.ok) return fail(400, addorder.error);
-	return respond(200, "station succesfully posted");
+	const saved = await saveOrderbook(bookPath(service.persistDir), service.book);
+	if (!saved.ok) return fail(500, saved.error);
+
+	return respond(201, added.value);
 }
 
 export function getTopOrders(request: HttpRequest, service: AppService): HttpResponse {
@@ -91,4 +92,18 @@ export function getSummary(request: HttpRequest, service: AppService): HttpRespo
 		return respond(200, summary.value);
 	}
 	return fail(400, summary.error);
+}
+
+export async function cancelOrder(request: HttpRequest, service: AppService): Promise<HttpResponse> {
+	const id = wholeNumberParam(request.params.id, "id");
+	if (!id.ok) return fail(400, id.error);
+	const cancelled = service.book.cancelOrder(id.value);
+	if (!cancelled.ok) return fail(404, cancelled.error);
+	const saved = await saveOrderbook(bookPath(service.persistDir), service.book);
+	if (!saved.ok) return fail(500, saved.error);
+	return respond(200, cancelled.value);
+}
+
+export function getTransactions(_request: HttpRequest, service: AppService): HttpResponse {
+	return respond(200, service.book.viewTransactions());
 }

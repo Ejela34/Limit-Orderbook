@@ -65,6 +65,7 @@ export class Orderbook {
 		const made: Transaction[] = [];
 
 		for (const resting of opposite.toSorted(byPriority)) {
+			if (incoming.quantity === 0) break;
 			const matches = canMatch(incoming, resting.price);
 			if (!matches.ok || !matches.value) {
 				break;
@@ -204,6 +205,7 @@ export class Orderbook {
 
 	public static fromData(data: OrderbookData, now: Clock = Date.now): Orderbook {
 		const book = new Orderbook(data.name, now);
+		book.nextOrderId = data.nextOrderId
 		for (const o of data.bids) book.bids.push({ ...o });
 		for (const o of data.asks) book.asks.push({ ...o });
 		for (const t of data.transactions) book.transactions.push({ ...t });
@@ -236,7 +238,7 @@ export function canMatch(toMatch: Order, price: number): Result<boolean, string>
  * Orders the book's priority: best price first, then earliest id.
  * Both orders must be on the same side.
  */
-function byPriority(a: Order, b: Order): number {
+export function byPriority(a: Order, b: Order): number {
 	if (a.price !== b.price) {
 		return a.type === "bid" ? b.price - a.price : a.price - b.price;
 	}
@@ -246,7 +248,7 @@ function byPriority(a: Order, b: Order): number {
 /**
  * Reduces an order's remaining quantity after a trade, keeping value in sync.
  */
-function fill(order: Order, traded: number): void {
+export function fill(order: Order, traded: number): void {
 	order.quantity -= traded;
 	order.value = order.price * order.quantity;
 }
@@ -254,7 +256,7 @@ function fill(order: Order, traded: number): void {
 /**
  * Removes every fully filled order (quantity 0) from the array, in place.
  */
-function removeFilled(orders: Order[]): void {
+export function removeFilled(orders: Order[]): void {
 	for (let i = orders.length - 1; i >= 0; i--) {
 		if (orders[i].quantity === 0) {
 			orders.splice(i, 1);

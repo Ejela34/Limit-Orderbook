@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "name": "main",
+  "nextOrderId": 4,
+  "bids": [],
+  "asks": [
+    {
+      "id": 2,
+      "type": "ask",
+      "price": 100,
+      "quantity": 10,
+      "value": 1000,
+      "timestamp": 1793394489009
+    }
+  ],
+  "transactions": [
+    {
+      "bidId": 3,
+      "askId": 1,
+      "price": 100,
+      "quantity": 5,
+      "timestamp": 1793394530525
+    }
+  ]
+}

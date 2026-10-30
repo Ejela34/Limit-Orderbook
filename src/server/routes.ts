@@ -1,6 +1,6 @@
 import { Orderbook } from "../classes";
 import { fail, type HttpRequest, type HttpResponse, type Route, respond } from "./framework/router";
-import { getSummary, getTopOrders, postOrder } from "./handlers";
+import { cancelOrder, getSummary, getTopOrders, getTransactions, postOrder } from "./handlers";
 import type { AppService } from "./service";
 
 /**
@@ -12,6 +12,8 @@ export const routes: Route<AppService>[] = [
 	{ method: "POST", pattern: "/postorder", handler: postOrder },
 	{ method: "GET", pattern: "/summary", handler: getSummary },
 	{ method: "GET", pattern: "/toporders", handler: getTopOrders },
+	{ method: "DELETE", pattern: "/orders/:id", handler: cancelOrder },
+	{ method: "GET", pattern: "/transactions", handler: getTransactions },
 ];
 
 /**

@@ -34,7 +34,7 @@ function isPositive(value: unknown): value is number {
  * @param where a label such as "bids[3]", used only in error messages
  * @returns the order, or an error naming `where` and what is wrong
  */
-function parseOrder(raw: unknown, side: OrderType, where: string): Result<Order, string> {
+export function parseOrder(raw: unknown, side: OrderType, where: string): Result<Order, string> {
 	if (typeof raw !== "object" || raw === null) {
 		return err(where + " is not an object");
 	}
@@ -63,7 +63,7 @@ function parseOrder(raw: unknown, side: OrderType, where: string): Result<Order,
 /**
  * Validates an array of orders that all belong to one side.
  */
-function parseOrders(raw: unknown, side: OrderType): Result<Order[], string> {
+export function parseOrders(raw: unknown, side: OrderType): Result<Order[], string> {
 	const label = side + "s";
 	if (!Array.isArray(raw)) {
 		return err(label + " must be an array");
@@ -82,7 +82,7 @@ function parseOrders(raw: unknown, side: OrderType): Result<Order[], string> {
 /**
  * Validates one transaction from untrusted JSON.
  */
-function parseTransaction(raw: unknown, where: string): Result<Transaction, string> {
+export function parseTransaction(raw: unknown, where: string): Result<Transaction, string> {
 	if (typeof raw !== "object" || raw === null) {
 		return err(where + " is not an object");
 	}
@@ -105,7 +105,7 @@ function parseTransaction(raw: unknown, where: string): Result<Transaction, stri
 /**
  * Validates the transactions array.
  */
-function parseTransactions(raw: unknown): Result<Transaction[], string> {
+export function parseTransactions(raw: unknown): Result<Transaction[], string> {
 	if (!Array.isArray(raw)) {
 		return err("transactions must be an array");
 	}

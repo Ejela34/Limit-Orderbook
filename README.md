@@ -83,6 +83,23 @@ From interviewing a trader, I found out that a feature that would be valuable fo
 #### Error Criteria
 * Throws an error if the file of the previous open day is missing.
 
+### Story 7:
+#### Statement
+> As a trader, I would like to be able to choose the type of order I want to submit.
+#### Success Criteria
+* When posting an order, it is possible to choose between different types such as "good till date" or "good till cancel" or "fill or kill" ...
+#### Error Criteria
+* Error if type is no one of the listed types
+
+### Story 8:
+#### Statement
+> As a trader, I would be able to have a graph of the completed transactions in a certain window of time.
+#### Success Criteria
+* A graph shows all the visible transaction and their price level in a certain amount of time.
+#### Error Criteria
+* Error if there are no transactions to show.
+
+
 ### Project Specification
 
 The project specifications can be found in [ELMS](https://elms.ltic.ubc.ca/#/2026w1/cpsc-210/project).
