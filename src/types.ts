@@ -1,4 +1,3 @@
-
 export type OrderType = "bid" | "ask";
 
 /**
@@ -32,18 +31,25 @@ export type Summary = {
 	asksTotalPrice: number;
 };
 
-
 /**
  * Time-in-force (TIF) instructions
- * 
+ *
  * Day : The order expires at the end of the day
  * GTC, Good till canceled : The order is good untill canceled
  * GTC, Good till date : The order is good untill an expiration date
  * IOC, Immediate or cancel : Fills whatever it can right now
  * FOK, Fill or kill : Fills fully right now, or cancels
  * AON, All or none :  Needs a complete fill but can stay on the book
- * 
+ *
  */
 //export type TIF = "Day" | "GTC" | "GTD" | "IOC" | "FOK" | "AON"
 
 export type Clock = () => number;
+
+export type OrderbookData = {
+	version: number;
+	name: string;
+	bids: Order[];
+	asks: Order[];
+	transactions: Transaction[];
+};

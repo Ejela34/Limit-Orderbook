@@ -14,7 +14,7 @@ describe("makeOrderbook", () => {
 			bids: [],
 			asks: [],
 			transactions: [],
-			now: Date.now
+			now: Date.now,
 		});
 	});
 });
@@ -27,8 +27,8 @@ describe("addOrder", () => {
 		expect(result).toEqual({ ok: true, value: undefined });
 	});
 	test("check that a valid order is actually added", () => {
-		const time = 1000
-		const clock: Clock = () => time
+		const time = 1000;
+		const clock: Clock = () => time;
 		const testOrderbook = new Orderbook("Test Orderbook", clock);
 		testOrderbook.addOrder("bid", 100, 10);
 		const result = testOrderbook;
@@ -37,7 +37,7 @@ describe("addOrder", () => {
 			bids: [{ type: "bid", price: 100, quantity: 10, value: 1000, timestamp: time }],
 			asks: [],
 			transactions: [],
-			now: clock
+			now: clock,
 		});
 	});
 	test("check that an invalid order does not change the order book", () => {
@@ -65,7 +65,7 @@ describe("getSummary", () => {
 		expect(result).toEqual({ ok: false, error: "No bid orders in the book" });
 	});
 	test("normal orderbook", () => {
-		const time = 1000
+		const time = 1000;
 		const testOrderbook = new Orderbook("Test Orderbook", () => time);
 		testOrderbook.addOrder("bid", 10, 1);
 		testOrderbook.addOrder("bid", 12, 1);
@@ -136,7 +136,7 @@ describe("viewTopOrders", () => {
 		expect(result).toEqual({ ok: false, error: "count must be a positive integer" });
 	});
 	test("count greater", () => {
-		const time = 1000
+		const time = 1000;
 		const testOrderbook = new Orderbook("Test Orderbook", () => time);
 		testOrderbook.addOrder("bid", 10, 1);
 		const result = testOrderbook.viewTopOrders("bid", 3);
@@ -146,7 +146,7 @@ describe("viewTopOrders", () => {
 		});
 	});
 	test("count same", () => {
-		const time = 1000
+		const time = 1000;
 		const testOrderbook = new Orderbook("Test Orderbook", () => time);
 		testOrderbook.addOrder("bid", 10, 1);
 		const result = testOrderbook.viewTopOrders("bid", 1);
@@ -156,7 +156,7 @@ describe("viewTopOrders", () => {
 		});
 	});
 	test("count smaller", () => {
-		const time = 1000
+		const time = 1000;
 		const testOrderbook = new Orderbook("Test Orderbook", () => time);
 		testOrderbook.addOrder("bid", 10, 1);
 		testOrderbook.addOrder("bid", 12, 1);
@@ -167,7 +167,7 @@ describe("viewTopOrders", () => {
 		});
 	});
 	test("count smaller 2", () => {
-		const time = 1000
+		const time = 1000;
 		const testOrderbook = new Orderbook("Test Orderbook", () => time);
 		testOrderbook.addOrder("bid", 10, 1);
 		testOrderbook.addOrder("bid", 12, 1);

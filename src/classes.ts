@@ -1,23 +1,26 @@
 import { Result } from "./result";
-import { Clock, Order, OrderType, Summary, Transaction } from "./types";
+import { Clock, Order, OrderbookData, OrderType, Summary, Transaction } from "./types";
 
 export class Orderbook {
 	public readonly name: string;
-	public readonly bids: Order[];
-	public readonly asks: Order[];
-	public readonly transactions: Transaction[];
+	private readonly bids: Order[];
+	private readonly asks: Order[];
+	private readonly transactions: Transaction[];
 
-    /**
-     * 
-     * @param name The name of the orderbook
-     * @param now The function that will be used for time, Date.now by default, can input custom functions for testing.
-     */
-	public constructor(name: string, private now: Clock = Date.now) {
+	/**
+	 *
+	 * @param name The name of the orderbook
+	 * @param now The function that will be used for time, Date.now by default, can input custom functions for testing.
+	 */
+	public constructor(
+		name: string,
+		private now: Clock = Date.now,
+	) {
 		this.name = name;
 		this.bids = [];
 		this.asks = [];
 		this.transactions = [];
-        this.now = now
+		this.now = now;
 	}
 
 	/**
@@ -133,6 +136,24 @@ export class Orderbook {
 				asksTotalPrice: asksTotalPrice,
 			},
 		};
+	}
+
+	public toJSON(): OrderbookData {
+		return {
+			version: 1,
+			name: this.name,
+			bids: this.bids.map((o) => ({ ...o })),
+			asks: this.asks.map((o) => ({ ...o })),
+			transactions: this.transactions.map((t) => ({ bid: { ...t.bid }, ask: { ...t.ask } })),
+		};
+	}
+
+	public static fromData(data: OrderbookData, now: Clock = Date.now): Orderbook {
+		const book = new Orderbook(data.name, now);
+		for (const o of data.bids) book.bids.push({ ...o });
+		for (const o of data.asks) book.asks.push({ ...o });
+		for (const t of data.transactions) book.transactions.push({ bid: { ...t.bid }, ask: { ...t.ask } });
+		return book;
 	}
 }
 

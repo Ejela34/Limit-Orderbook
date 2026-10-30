@@ -1,11 +1,18 @@
-import { type HttpRequest, type HttpResponse, type Route, respond } from "./framework/router";
+import { Orderbook } from "../classes";
+import { fail, type HttpRequest, type HttpResponse, type Route, respond } from "./framework/router";
+import { getSummary, getTopOrders, postOrder } from "./handlers";
 import type { AppService } from "./service";
 
 /**
  * The route table mapping routes to handlers. Routes are tried in order
  * and the first match is used. Add a row for each of your endpoints.
  */
-export const routes: Route<AppService>[] = [{ method: "GET", pattern: "/health", handler: getHealth }];
+export const routes: Route<AppService>[] = [
+	{ method: "GET", pattern: "/health", handler: getHealth },
+	{ method: "POST", pattern: "/postorder", handler: postOrder },
+	{ method: "GET", pattern: "/summary", handler: getSummary },
+	{ method: "GET", pattern: "/toporders", handler: getTopOrders },
+];
 
 /**
  * An example handler: GET /health reports the service name. Replace it with
