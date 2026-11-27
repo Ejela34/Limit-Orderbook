@@ -9,7 +9,15 @@ export type OrderType = "bid" | "ask";
  * Value is price * quantity
  * price is the price for one unit
  */
-export type Order = { id: number; type: OrderType; price: number; quantity: number; value: number; timestamp: number };
+export type Order = { 
+	id: number; 
+	type: OrderType; 
+	price: number; 
+	quantity: number; 
+	value: number; 
+	timestamp: number
+	timeInForce: TIF;
+	expiresAt?: number; };
 
 export type Transaction = { bidId: number; askId: number; price: number; quantity: number; timestamp: number };
 
@@ -42,7 +50,9 @@ export type Summary = {
  * AON, All or none :  Needs a complete fill but can stay on the book
  *
  */
-//export type TIF = "Day" | "GTC" | "GTD" | "IOC" | "FOK" | "AON"
+export type TIF = "GTC" | "GTD" | "IOC" | "FOK"
+
+export const TIFs: readonly TIF[] = ["GTC", "GTD", "IOC", "FOK"]
 
 export type Clock = () => number;
 
@@ -61,4 +71,8 @@ export type OrderbookData = {
  * id is the id given to the new order
  * transactions are the trades it caused immediately (empty if it just rests on the book)
  */
-export type AddOrderResult = { id: number; transactions: Transaction[] };
+export type AddOrderResult = { id: number; transactions: Transaction[], status: AddOrderStatus };
+
+export type AddOrderStatus = "filled" | "resting" | "partially cancelled" | "cancelled";
+
+export type AddOrderOptions = { timeInForce?: TIF; expiresAt?: number };

@@ -8,7 +8,7 @@ Adds an order to the book.
 |---|---|
 | Method | `POST` |
 | Path | `/postorder` |
-| Parameters | `type` (query): bid or ask. `price` (query): a whole number > 0. `quantity`(query): a number > 0 |
+| Parameters | `type` (query): bid or ask. `price` (query): a whole number > 0. `quantity`(query): a number > 0. Optional paremeters: `timeInForce`(query):a TIF instruction. `expiresAt`(query): the expiry date of the order  |
 | Success | `200` with `void`.  |
 | Failures | `400` with error message if parameters are malformed |
 

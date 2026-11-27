@@ -64,21 +64,21 @@ describe("POST /postorder", () => {
 	test("a valid order that rests on the book gets id 1 and no transactions", async () => {
 		const service = await makeService();
 		const response = await postOrder(service, "bid", 100, 10);
-		expect(response).toEqual({ status: 201, body: { id: 1, transactions: [] } });
+		expect(response).toEqual({ status: 201, body: { id: 1, transactions: [], status: "resting" } });
 	});
 
 	test("ids go up with each order", async () => {
 		const service = await makeService();
 		await postOrder(service, "bid", 100, 10);
 		const second = await postOrder(service, "bid", 100, 10);
-		expect(second.body).toEqual({ id: 2, transactions: [] });
+		expect(second.body).toEqual({ id: 2, transactions: [], status: "resting" });
 	});
 
 	test("the order really ends up on the book", async () => {
 		const service = await makeService();
 		await postOrder(service, "bid", 100, 10);
 		const response = await call(service, "GET", `/toporders?side=bid&count=5`);
-		expect(response.body).toEqual([{ id: 1, type: "bid", price: 100, quantity: 10, value: 1000, timestamp: TIME }]);
+		expect(response.body).toEqual([{ id: 1, type: "bid", price: 100, quantity: 10, value: 1000, timestamp: TIME, timeInForce: "GTC" }]);
 	});
 
 	test("a crossing order trades at the resting price and reports the transaction", async () => {
@@ -89,7 +89,8 @@ describe("POST /postorder", () => {
 			status: 201,
 			body: {
 				id: 2,
-				transactions: [{ bidId: 2, askId: 1, price: 100, quantity: 3, timestamp: TIME }],
+				status: "filled",
+				transactions: [{ bidId: 2, askId: 1, price: 100, quantity: 3, timestamp: TIME}],
 			},
 		});
 	});
@@ -99,7 +100,7 @@ describe("POST /postorder", () => {
 		await postOrder(service, "ask", 100, 5);
 		await postOrder(service, "bid", 105, 3);
 		const response = await call(service, "GET", `/toporders?side=ask&count=5`);
-		expect(response.body).toEqual([{ id: 1, type: "ask", price: 100, quantity: 2, value: 200, timestamp: TIME }]);
+		expect(response.body).toEqual([{ id: 1, type: "ask", price: 100, quantity: 2, value: 200, timestamp: TIME, timeInForce: "GTC" }]);
 	});
 
 	test("saves the book to disk", async () => {
@@ -110,7 +111,7 @@ describe("POST /postorder", () => {
 		if (loaded.ok) {
 			expect(loaded.value.viewTopOrders("bid", 5)).toEqual({
 				ok: true,
-				value: [{ id: 1, type: "bid", price: 100, quantity: 10, value: 1000, timestamp: TIME }],
+				value: [{ id: 1, type: "bid", price: 100, quantity: 10, value: 1000, timestamp: TIME, timeInForce: "GTC" }],
 			});
 		}
 	});
@@ -183,8 +184,29 @@ describe("POST /postorder", () => {
 		const top = await call(service, "GET", `/toporders?side=bid&count=5`);
 		expect(top.body).toEqual([]);
 		const next = await postOrder(service, "bid", 100, 1);
-		expect(next.body).toEqual({ id: 1, transactions: [] });
+		expect(next.body).toEqual({ id: 1, transactions: [], status: "resting" });
 	});
+
+	test("invalid TIF instruction give 400", async () => {
+		const service = await makeService();
+		const result = await call(service, "POST", "/postorder?type=bid&price=100&quantity=10&timeInForce=INVALID")
+		expect(result.status).to.equal(400)
+		expect(result.body).to.deep.equal({"error": "timeInForce must be one of GTC, GTD, IOC, FOK"})
+	})
+
+	test("expiresAt for a wrong TIF instruction is a 400", async () => {
+		const service = await makeService();
+		const result = await call(service, "POST", "/postorder?type=bid&price=100&quantity=10&timeInForce=GTC&expiresAt=1000000")
+		expect(result.status).to.equal(400)
+		expect(result.body).to.deep.equal({"error": "expiresAt is only allowed with GTD"})
+	})
+
+	test("expiresAt before current time is a 400", async () => {
+		const service = await makeService();
+		const result = await call(service, "POST", "/postorder?type=bid&price=100&quantity=10&timeInForce=GTD&expiresAt=999")
+		expect(result.status).to.equal(400)
+		expect(result.body).to.deep.equal({"error": "GTD orders need an expiresAt in the future"})
+	})
 });
 
 describe("DELETE /orders/:id", () => {
@@ -194,7 +216,7 @@ describe("DELETE /orders/:id", () => {
 		const response = await call(service, "DELETE", "/orders/1");
 		expect(response).toEqual({
 			status: 200,
-			body: { id: 1, type: "bid", price: 100, quantity: 10, value: 1000, timestamp: TIME },
+			body: { id: 1, type: "bid", price: 100, quantity: 10, value: 1000, timestamp: TIME, timeInForce: "GTC" },
 		});
 	});
 
@@ -212,7 +234,7 @@ describe("DELETE /orders/:id", () => {
 		await postOrder(service, "bid", 90, 1);
 		await call(service, "DELETE", "/orders/1");
 		const top = await call(service, "GET", `/toporders?side=bid&count=5`);
-		expect(top.body).toEqual([{ id: 2, type: "bid", price: 90, quantity: 1, value: 90, timestamp: TIME }]);
+		expect(top.body).toEqual([{ id: 2, type: "bid", price: 90, quantity: 1, value: 90, timestamp: TIME, timeInForce: "GTC" }]);
 	});
 
 	test("an unknown id is a 404", async () => {
@@ -244,7 +266,7 @@ describe("DELETE /orders/:id", () => {
 		const response = await call(service, "DELETE", "/orders/1");
 		expect(response).toEqual({
 			status: 200,
-			body: { id: 1, type: "ask", price: 100, quantity: 2, value: 200, timestamp: TIME },
+			body: { id: 1, type: "ask", price: 100, quantity: 2, value: 200, timestamp: TIME, timeInForce: "GTC" },
 		});
 	});
 
@@ -366,8 +388,8 @@ describe("GET /summary", () => {
 		expect(response).toEqual({
 			status: 200,
 			body: {
-				bestBid: { id: 1, type: "bid", price: 90, quantity: 2, value: 180, timestamp: TIME },
-				bestAsk: { id: 2, type: "ask", price: 110, quantity: 3, value: 330, timestamp: TIME },
+				bestBid: { id: 1, type: "bid", price: 90, quantity: 2, value: 180, timestamp: TIME, timeInForce: "GTC" },
+				bestAsk: { id: 2, type: "ask", price: 110, quantity: 3, value: 330, timestamp: TIME, timeInForce: "GTC" },
 				bidsQuantity: 2,
 				asksQuantity: 3,
 				bidsTotalPrice: 180,

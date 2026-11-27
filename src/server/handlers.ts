@@ -1,4 +1,4 @@
-import { Orderbook } from "../classes";
+import { isTif, Orderbook } from "../classes";
 import { Result } from "../result";
 import { fail, type HttpRequest, type HttpResponse, type Route, respond } from "./framework/router";
 import { bookPath, saveOrderbook } from "./orderbookpersistence";
@@ -56,7 +56,17 @@ export async function postOrder(request: HttpRequest, service: AppService): Prom
 	const quantity = wholeNumberParam(request.query.quantity, "quantity");
 	if (!quantity.ok) return fail(400, quantity.error);
 
-	const added = service.book.addOrder(request.query.type, price.value, quantity.value);
+	const rawTif = request.query.timeInForce ?? "GTC"
+	if (!isTif(rawTif)) return fail(400, "timeInForce must be one of GTC, GTD, IOC, FOK")
+
+	let expiresAt: number | undefined;
+	if (request.query.expiresAt !== undefined) {
+		const parsed = wholeNumberParam(request.query.expiresAt, "expiresAt");
+		if (!parsed.ok) return fail(400, parsed.error);
+		expiresAt = parsed.value;
+	}
+
+	const added = service.book.addOrder(request.query.type, price.value, quantity.value, {timeInForce: rawTif, expiresAt: expiresAt});
 	if (!added.ok) return fail(400, added.error);
 
 	const saved = await saveOrderbook(bookPath(service.persistDir), service.book);

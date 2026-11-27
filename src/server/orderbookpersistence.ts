@@ -187,8 +187,7 @@ export function parseOrderbook(raw: unknown, now: Clock = Date.now): Result<Orde
 /**
  * Loads an orderbook from a JSON file.
  *
- * A missing file is not an error: it gives a fresh empty book called `name`,
- * which is what you want on the first run of the server.
+ * A missing file is not an error: it gives a fresh empty book called `name`.
  *
  * @param path the file to read
  * @param name the name for a new book when there is no file yet

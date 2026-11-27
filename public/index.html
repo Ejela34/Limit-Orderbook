@@ -1,12 +1,281 @@
 <!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<title>CPSC 210 Project</title>
-	</head>
-	<body>
-		<h1>CPSC 210 Project</h1>
-		<p>The server is running. Try <a href="health">/health</a>.</p>
-		<p>In Phase 3, replace this page with your own and add <code>src/browser.ts</code>. <code>pnpm start</code> bundles it into <code>app.js</code>.</p>
-	</body>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Eliam's Limit Order Book</title>
+        <style>
+            :root {
+                --bg: #1e1e2e;
+                --panel: #27273a;
+                --border: #3d3d57;
+                --text: #f0f0f0;
+                --muted: #9a9ab0;
+                --bid: #4ade80;
+                --ask: #f87171;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            html,
+            body {
+                height: 100%;
+                margin: 0;
+            }
+
+            body {
+                background-color: var(--bg);
+                color: var(--text);
+                font-family: system-ui, sans-serif;
+                display: flex;
+                flex-direction: column;
+            }
+
+            /* Top bar */
+            header {
+                padding: 0.75rem 1.5rem;
+                border-bottom: 1px solid var(--border);
+            }
+
+            header h1 {
+                margin: 0;
+                font-size: 1.5rem;
+            }
+
+            /* Main grid:
+               chart | control panel (spans 2 cols)
+               chart | bids | asks              */
+            main {
+                flex: 1;
+                min-height: 0;
+                display: grid;
+                grid-template-columns: 2fr 1fr 1fr;
+                grid-template-rows: auto 1fr;
+                grid-template-areas:
+                    "chart control control"
+                    "chart bids    asks";
+                gap: 1rem;
+                padding: 1rem;
+            }
+
+            .panel {
+                background: var(--panel);
+                border: 1px solid var(--border);
+                border-radius: 6px;
+                padding: 1rem;
+                min-height: 0;
+                overflow: auto;
+            }
+
+            .panel h2 {
+                margin: 0 0 0.75rem;
+                font-size: 1.1rem;
+            }
+
+            #chart-panel {
+                grid-area: chart;
+            }
+            #control-panel {
+                grid-area: control;
+            }
+            #bids-panel {
+                grid-area: bids;
+            }
+            #asks-panel {
+                grid-area: asks;
+            }
+
+            /* Chart placeholder: fills the panel */
+            #chart-panel {
+                display: flex;
+                flex-direction: column;
+            }
+            #chart {
+                flex: 1;
+                min-height: 250px;
+                border: 1px dashed var(--border);
+                border-radius: 4px;
+            }
+
+            /* Control panel */
+            #order-form {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 0.75rem;
+            }
+            #order-form label {
+                display: flex;
+                flex-direction: column;
+                gap: 0.25rem;
+                font-size: 0.85rem;
+                color: var(--muted);
+            }
+            #order-form input,
+            #order-form select {
+                padding: 0.4rem 0.5rem;
+                background: var(--bg);
+                color: var(--text);
+                border: 1px solid var(--border);
+                border-radius: 4px;
+                font: inherit;
+            }
+            #order-form input {
+                color-scheme: dark;
+            }
+            /* Expiration date only shows when GTD is selected (pure CSS, no JS) */
+            #expiry-label {
+                display: none;
+            }
+            #order-form:has(#tif option[value="gtd"]:checked) #expiry-label {
+                display: flex;
+            }
+            .buttons {
+                grid-column: 1 / -1;
+                display: flex;
+                gap: 0.5rem;
+            }
+            .buttons button {
+                flex: 1;
+                padding: 0.5rem;
+                border: 0;
+                border-radius: 4px;
+                font: inherit;
+                font-weight: 600;
+                color: #111;
+                cursor: pointer;
+            }
+            #place-order {
+                background: var(--bid);
+            }
+            #cancel-order {
+                background: var(--ask);
+            }
+
+            /* Bids and asks tables */
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                font-variant-numeric: tabular-nums;
+            }
+            th,
+            td {
+                text-align: right;
+                padding: 0.25rem 0.4rem;
+            }
+            th {
+                color: var(--muted);
+                font-weight: 500;
+                font-size: 0.85rem;
+                border-bottom: 1px solid var(--border);
+            }
+            #bids-table td:first-child {
+                color: var(--bid);
+            }
+            #asks-table td:first-child {
+                color: var(--ask);
+            }
+
+            /* Stack everything on narrow screens */
+            @media (max-width: 900px) {
+                main {
+                    grid-template-columns: 1fr 1fr;
+                    grid-template-rows: auto;
+                    grid-template-areas:
+                        "chart   chart"
+                        "control control"
+                        "bids    asks";
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <h1>Eliam's Limit Order Book</h1>
+        </header>
+
+        <main>
+            <section id="chart-panel" class="panel">
+                <h2>ELIAM Meme Coin Chart</h2>
+                <!-- Draw your completed-trades chart in here -->
+                <div id="chart"></div>
+            </section>
+
+            <section id="control-panel" class="panel">
+                <h2>Control panel</h2>
+                <div id="order-form">
+                    <label>
+                        Side
+                        <select id="side">
+                            <option value="bid">Bid</option>
+                            <option value="ask">Ask</option>
+                        </select>
+                    </label>
+                    <label>
+                        Order ID (to cancel)
+                        <input id="order-id" type="text" />
+                    </label>
+                    <label>
+                        Price
+                        <input id="price" type="number" step="0.01" />
+                    </label>
+                    <label>
+                        Quantity
+                        <input id="quantity" type="number" step="1" />
+                    </label>
+                    <label>
+                        Time in force
+                        <select id="tif">
+                            <option value="gtc" selected>GTC (Good 'til cancelled)</option>
+                            <option value="gtd">GTD (Good 'til date)</option>
+                            <option value="fok">FOK (Fill or kill)</option>
+                            <option value="ioc">IOC (Immediate or cancel)</option>
+                        </select>
+                    </label>
+                    <label id="expiry-label">
+                        Expiration date
+                        <input id="expiry" type="datetime-local" />
+                    </label>
+                    <div class="buttons">
+                        <button id="place-order" type="button">Place order</button>
+                        <button id="cancel-order" type="button">Cancel order</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="bids-panel" class="panel">
+                <h2>Bids</h2>
+                <table id="bids-table">
+                    <thead>
+                        <tr>
+                            <th>Price</th>
+                            <th>Qty</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Bid rows go here -->
+                    </tbody>
+                </table>
+            </section>
+
+            <section id="asks-panel" class="panel">
+                <h2>Asks</h2>
+                <table id="asks-table">
+                    <thead>
+                        <tr>
+                            <th>Price</th>
+                            <th>Qty</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Ask rows go here -->
+                    </tbody>
+                </table>
+            </section>
+        </main>
+
+        <!-- Phase 3: uncomment once pnpm start bundles src/browser.ts -->
+        <!-- <script src="app.js"></script> -->
+    </body>
 </html>

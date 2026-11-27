@@ -42,8 +42,8 @@ function validData(): RawData {
 		version: FORMAT_VERSION,
 		name: "Test Book",
 		nextOrderId: 5,
-		bids: [{ id: 1, type: "bid", price: 100, quantity: 2, value: 200, timestamp: 1000 }],
-		asks: [{ id: 2, type: "ask", price: 110, quantity: 3, value: 330, timestamp: 1000 }],
+		bids: [{ id: 1, type: "bid", price: 100, quantity: 2, value: 200, timestamp: 1000, timeInForce: "GTC" }],
+		asks: [{ id: 2, type: "ask", price: 110, quantity: 3, value: 330, timestamp: 1000, timeInForce: "GTC" }],
 		transactions: [{ bidId: 3, askId: 4, price: 105, quantity: 1, timestamp: 1000 }],
 	};
 }

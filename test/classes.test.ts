@@ -24,14 +24,14 @@ describe("addOrder", () => {
 		const testOrderbook = new Orderbook("Test Orderbook");
 		const result = testOrderbook.addOrder("bid", 100, 10);
 
-		expect(result).toEqual({ ok: true, value: { id: 1, transactions: [] } });
+		expect(result).toEqual({ ok: true, value: { id: 1, transactions: [], status: "resting" } });
 	});
 	test("check that IDs go up", () => {
 		const testOrderbook = new Orderbook("Test Orderbook");
 		testOrderbook.addOrder("bid", 100, 10);
 		const result = testOrderbook.addOrder("bid", 100, 10);
 
-		expect(result).toEqual({ ok: true, value: { id: 2, transactions: [] } });
+		expect(result).toEqual({ ok: true, value: { id: 2, transactions: [], status: "resting"} });
 	});
 	test("check that a valid order is actually added", () => {
 		const time = 1000;
@@ -41,7 +41,7 @@ describe("addOrder", () => {
 		const result = testOrderbook;
 		expect(result).toEqual({
 			name: "Test Orderbook",
-			bids: [{ id: 1, type: "bid", price: 100, quantity: 10, value: 1000, timestamp: time }],
+			bids: [{ id: 1, type: "bid", price: 100, quantity: 10, value: 1000, timestamp: time, timeInForce: "GTC" }],
 			asks: [],
 			transactions: [],
 			now: clock,
@@ -81,7 +81,7 @@ describe("addOrder", () => {
 		const result = testOrderbook;
 		expect(result).toEqual({
 			name: "Test Orderbook",
-			bids: [{ id: 1, type: "bid", price: 100, quantity: 5, value: 500, timestamp: 1000 }],
+			bids: [{ id: 1, type: "bid", price: 100, quantity: 5, value: 500, timestamp: 1000, timeInForce: "GTC" }],
 			asks: [],
 			transactions: [{bidId: 1, askId:2, price: 100, quantity: 5, timestamp: 1100}],
 			now: clock,
@@ -117,6 +117,7 @@ describe("getSummary", () => {
 					timestamp: 1000,
 					type: "ask",
 					value: 99,
+					timeInForce: "GTC"
 				},
 				bestBid: {
 					id: 1,
@@ -125,6 +126,7 @@ describe("getSummary", () => {
 					timestamp: 1000,
 					type: "bid",
 					value: 10,
+					timeInForce: "GTC"
 				},
 				bidsQuantity: 11,
 				bidsTotalPrice: 30,
@@ -189,7 +191,7 @@ describe("viewTopOrders", () => {
 		const result = testOrderbook.viewTopOrders("bid", 3);
 		expect(result).toEqual({
 			ok: true,
-			value: [{ id: 1, type: "bid", price: 10, quantity: 1, value: 10, timestamp: time }],
+			value: [{ id: 1, type: "bid", price: 10, quantity: 1, value: 10, timestamp: time, timeInForce: "GTC" }],
 		});
 	});
 	test("count same", () => {
@@ -199,7 +201,7 @@ describe("viewTopOrders", () => {
 		const result = testOrderbook.viewTopOrders("bid", 1);
 		expect(result).toEqual({
 			ok: true,
-			value: [{ id: 1, type: "bid", price: 10, quantity: 1, value: 10, timestamp: time }],
+			value: [{ id: 1, type: "bid", price: 10, quantity: 1, value: 10, timestamp: time, timeInForce: "GTC" }],
 		});
 	});
 	test("count smaller", () => {
@@ -210,7 +212,7 @@ describe("viewTopOrders", () => {
 		const result = testOrderbook.viewTopOrders("bid", 1);
 		expect(result).toEqual({
 			ok: true,
-			value: [{ id: 2, type: "bid", price: 12, quantity: 1, value: 12, timestamp: 1000 }],
+			value: [{ id: 2, type: "bid", price: 12, quantity: 1, value: 12, timestamp: 1000, timeInForce: "GTC" }],
 		});
 	});
 	test("count smaller 2", () => {
@@ -223,8 +225,8 @@ describe("viewTopOrders", () => {
 		expect(result).toEqual({
 			ok: true,
 			value: [
-				{ id: 2, type: "bid", price: 12, quantity: 1, value: 12, timestamp: 1000 },
-				{ id: 1, type: "bid", price: 10, quantity: 1, value: 10, timestamp: 1000 },
+				{ id: 2, type: "bid", price: 12, quantity: 1, value: 12, timestamp: 1000, timeInForce: "GTC" },
+				{ id: 1, type: "bid", price: 10, quantity: 1, value: 10, timestamp: 1000, timeInForce: "GTC" },
 			],
 		});
 	});
@@ -456,3 +458,49 @@ describe("removeFilled", () => {
 	});
 });
 
+
+describe("TIF instructions", () => {
+	test("GTD orders disappears at expiration time but not before", () => {
+		let time = 1000;
+		const clock: Clock = () => time;
+		const testOrderbook = new Orderbook("test", clock)
+		const result = testOrderbook.addOrder("ask", 10, 10, {timeInForce: "GTD", expiresAt: 1500})
+
+		expect(result).to.deep.equal({ok:true, value: {"id": 1,"status": "resting","transactions": [],}})
+		testOrderbook.expireOrders(clock())
+		expect(testOrderbook.viewTopOrders("ask", 1)).to.deep.equal({ok: true, value: [{"expiresAt": 1500, "id": 1, "price": 10, "quantity": 10, "timeInForce": "GTD", "timestamp": 1000, "type": "ask", "value": 100,},]})
+
+		time += 500
+		testOrderbook.expireOrders(clock())
+
+		expect(testOrderbook.viewTopOrders("ask", 1)).to.deep.equal({ok: true, value: []})
+	}),
+	test("IOC partially fills and does not stay on the book", () => {
+		const time = 1000
+		const testOrderbook = new Orderbook("test", () => time)
+		testOrderbook.addOrder("bid", 12, 5)
+		const result = testOrderbook.addOrder("ask", 10, 10, {timeInForce: "IOC"})
+
+		expect(result).to.deep.equal({ok: true, value: {id: 2, transactions: [{"askId": 2,"bidId": 1,"price": 12,"quantity": 5,"timestamp": 1000,}], status: "partially cancelled"}})
+		expect(testOrderbook.viewTopOrders("ask",1)).to.deep.equal({ok:true, value: []})
+
+	}),
+	test("FOK fills fully if it can", () => {
+		const time = 1000
+		const testOrderbook = new Orderbook("test", () => time)
+		testOrderbook.addOrder("bid", 12, 10)
+		const result = testOrderbook.addOrder("ask", 10, 10, {timeInForce: "FOK"})
+
+		expect(result).to.deep.equal({ok: true, value: {id: 2, transactions: [{"askId": 2,"bidId": 1,"price": 12,"quantity": 10,"timestamp": 1000,}], status: "filled"}})
+		expect(testOrderbook.viewTopOrders("ask",1)).to.deep.equal({ok:true, value: []})
+	}),
+	test("FOK cancels if it can't fill fully", () => {
+		const time = 1000
+		const testOrderbook = new Orderbook("test", () => time)
+		testOrderbook.addOrder("bid", 12, 9)
+		const result = testOrderbook.addOrder("ask", 10, 10, {timeInForce: "FOK"})
+
+		expect(result).to.deep.equal({ok: true, value: {id: 2, transactions: [], status: "cancelled"}})
+		expect(testOrderbook.viewTopOrders("ask",1)).to.deep.equal({ok:true, value: []})
+	})
+})

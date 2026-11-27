@@ -1,5 +1,6 @@
+/** biome-ignore-all lint/complexity/noExcessiveLinesPerFunction: <They are annoying, I want longer functions> */
 import { Result } from "./result";
-import { AddOrderResult, Clock, Order, OrderbookData, OrderType, Summary, Transaction } from "./types";
+import { AddOrderOptions, AddOrderResult, AddOrderStatus, Clock, Order, OrderbookData, OrderType, Summary, Transaction, TIFs, TIF } from "./types";
 
 export class Orderbook {
 	public readonly name: string;
@@ -44,25 +45,47 @@ export class Orderbook {
 	 * @param quantity
 	 * @returns the new order's id and the trades it caused, or an error message if the invariants are broken
 	 */
-	public addOrder(type: OrderType, price: number, quantity: number): Result<AddOrderResult, string> {
+	public addOrder(type: OrderType, price: number, quantity: number, opts: AddOrderOptions = {}): Result<AddOrderResult, string> {
 		if (!Number.isFinite(price) || price <= 0) {
 			return { ok: false, error: "Price must be greater than 0" };
 		}
 		if (quantity <= 0 || !Number.isInteger(quantity))
 			return { ok: false, error: "Quantity must be a positive integer" };
 
-		const incoming: Order = {
-			id: this.nextOrderId,
-			type: type,
-			price: price,
-			quantity: quantity,
-			value: price * quantity,
+		const tif = opts.timeInForce ?? "GTC"
+		const now = this.now()
+
+		if (tif === "GTD") {
+			if (opts.expiresAt === undefined || !Number.isFinite(opts.expiresAt) || opts.expiresAt <= now) {
+				return { ok: false, error: "GTD orders need an expiresAt in the future" };
+			}
+		} else if (opts.expiresAt !== undefined) {
+				return {ok: false, error: "expiresAt is only allowed with GTD"}
+		}
+
+		this.expireOrders(now)
+
+		const incoming: Order = { 
+			id: this.nextOrderId, 
+			type: type, 
+			price: price, 
+			quantity: quantity, 
+			value: price * quantity, 
 			timestamp: this.now(),
+			timeInForce: tif,
+			...(tif === "GTD" ? { expiresAt: opts.expiresAt } : {}),
 		};
+
 		this.nextOrderId += 1;
+
 		const own = type === "bid" ? this.bids : this.asks;
 		const opposite = type === "bid" ? this.asks : this.bids;
 		const made: Transaction[] = [];
+
+		if (tif === "FOK" && availableLiquidity(incoming, opposite) < quantity ) {
+			return {ok: true, value: { id: incoming.id, transactions: [], status: "cancelled"}}
+		} 
+
 
 		for (const resting of opposite.toSorted(byPriority)) {
 			if (incoming.quantity === 0) break;
@@ -83,13 +106,20 @@ export class Orderbook {
 		}
 
 		removeFilled(opposite);
-		if (incoming.quantity > 0) {
-			own.push(incoming);
-		}
+
+		const rests = incoming.quantity > 0 && (tif === "GTD" || tif === "GTC")
+		if (rests) own.push(incoming)
+
 		for (const transaction of made) {
 			this.transactions.push(transaction);
 		}
-		return { ok: true, value: { id: incoming.id, transactions: made } };
+
+		let status: AddOrderStatus;
+		if (incoming.quantity === 0) status = "filled";
+		else if (rests) status = "resting"
+		else status = made.length > 0 ? "partially cancelled" : "cancelled"
+
+		return { ok: true, value: { id: incoming.id, transactions: made, status: status } };
 	}
 
 	/**
@@ -206,10 +236,20 @@ export class Orderbook {
 	public static fromData(data: OrderbookData, now: Clock = Date.now): Orderbook {
 		const book = new Orderbook(data.name, now);
 		book.nextOrderId = data.nextOrderId
-		for (const o of data.bids) book.bids.push({ ...o });
-		for (const o of data.asks) book.asks.push({ ...o });
+		for (const o of data.bids) book.bids.push({ ...o, timeInForce: o.timeInForce ?? "GTC" });
+		for (const o of data.asks) book.asks.push({ ...o, timeInForce: o.timeInForce ?? "GTC" });
 		for (const t of data.transactions) book.transactions.push({ ...t });
 		return book;
+	}
+
+	/** Removes every resting order whose expiresAt has passed. */
+	public expireOrders(now: number): void {
+		for (const side of [this.bids, this.asks]) {
+			for (let i = side.length - 1; i >= 0; i--) {
+				const e = side[i].expiresAt;
+				if (e !== undefined && e <= now) side.splice(i, 1);
+			}
+		}
 	}
 }
 
@@ -262,4 +302,21 @@ export function removeFilled(orders: Order[]): void {
 			orders.splice(i, 1);
 		}
 	}
+}
+
+/**
+ * Outputs the quantity that can be matched.
+ */
+export function availableLiquidity(incoming: Order, opposite: Order[]): number {
+	let liquidity = 0
+	for (const order of opposite.toSorted(byPriority)) {
+		const m = canMatch(order, incoming.price)
+		if ( !m.ok || !m.value) break
+		liquidity += order.quantity
+	}
+	return liquidity
+}
+
+export function isTif(raw: string): raw is TIF {
+	return (TIFs as readonly string[]).includes(raw)
 }

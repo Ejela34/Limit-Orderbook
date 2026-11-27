@@ -91,6 +91,8 @@ From interviewing a trader, I found out that a feature that would be valuable fo
 * When posting an order, it is possible to choose between different types such as "good till date" or "good till cancel" or "fill or kill" ...
 #### Error Criteria
 * Error if type is no one of the listed types.
+* Error if an expiry date is given for a TIF that does not need one
+* Error if expiry date is not valid (ex. before current time)
 
 ### Story 8:
 #### Statement
