@@ -128,7 +128,7 @@
             #expiry-label {
                 display: none;
             }
-            #order-form:has(#tif option[value="gtd"]:checked) #expiry-label {
+            #order-form:has(#tif option[value="GTD"]:checked) #expiry-label {
                 display: flex;
             }
             .buttons {
@@ -199,7 +199,7 @@
             <section id="chart-panel" class="panel">
                 <h2>ELIAM Meme Coin Chart</h2>
                 <!-- Draw your completed-trades chart in here -->
-                <div id="chart"></div>
+                <canvas id="chart"></canvas>
             </section>
 
             <section id="control-panel" class="panel">
@@ -227,10 +227,10 @@
                     <label>
                         Time in force
                         <select id="tif">
-                            <option value="gtc" selected>GTC (Good 'til cancelled)</option>
-                            <option value="gtd">GTD (Good 'til date)</option>
-                            <option value="fok">FOK (Fill or kill)</option>
-                            <option value="ioc">IOC (Immediate or cancel)</option>
+                            <option value="GTC" selected>GTC (Good 'til cancelled)</option>
+                            <option value="GTD">GTD (Good 'til date)</option>
+                            <option value="FOK">FOK (Fill or kill)</option>
+                            <option value="IOC">IOC (Immediate or cancel)</option>
                         </select>
                     </label>
                     <label id="expiry-label">
@@ -241,6 +241,7 @@
                         <button id="place-order" type="button">Place order</button>
                         <button id="cancel-order" type="button">Cancel order</button>
                     </div>
+					<p id="message"></p>
                 </div>
             </section>
 
@@ -276,6 +277,6 @@
         </main>
 
         <!-- Phase 3: uncomment once pnpm start bundles src/browser.ts -->
-        <!-- <script src="app.js"></script> -->
+        <script src="app.js"></script>
     </body>
 </html>
