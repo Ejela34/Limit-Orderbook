@@ -112,14 +112,16 @@ The main class is the Orderbook class. It holds almost all of the logic of the b
 
 #### 1. It is easy to add new Time in Force instructions
 To add a TIF instructions, you only need to add it to the TIF type, and add a branch in the add order function. So it is only extension, nothing needs to be modified.
-#### 2.
+#### 2. Good error handling.
+All the error handling use the Result type. Because of this the errors are always handled and error messages are passed along.
 
 ### Weaknesses design
 
-#### 1.
+#### 1. Bad time complexity
+Every time addOrder, viewTopOrders, and getSummary is called, the array of orders is sorted. This is fine since I have only a few hundred orders on my book, but it will become a problem if much more orders are added. A potential fix could be to store the orders already sorted by price instead of in chronological order.
 
-
-#### 2.
+#### 2. addOrder has too much responsibility
+The addOrder method does too much. It validates input, checks the TIF, does the matching, builds orders, expires orders and so on. Splitting it into smaller functions that each have only one role would be easier to test, maintain and modify if needed.
 
 ### Repository Mechanics
 

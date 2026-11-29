@@ -90,7 +90,7 @@ export class Orderbook {
 		for (const resting of opposite.toSorted(byPriority)) {
 			if (incoming.quantity === 0) break;
 			const matches = canMatch(incoming, resting.price);
-			if (!matches.ok || !matches.value) {
+			if (!matches) {
 				break;
 			}
 			const traded = Math.min(incoming.quantity, resting.quantity);
@@ -134,13 +134,13 @@ export class Orderbook {
 			return { ok: false, error: "count must be a positive integer" };
 		} else {
 			if (side === "bid") {
-				const bidSorted = this.bids.toSorted((a: Order, b: Order) => b.price - a.price);
+				const bidSorted = this.bids.toSorted(byPriority);
 				if (count >= bidSorted.length) {
 					return { ok: true, value: bidSorted };
 				}
 				return { ok: true, value: bidSorted.slice(0, count) };
 			} else {
-				const askSorted = this.asks.toSorted((a: Order, b: Order) => a.price - b.price);
+				const askSorted = this.asks.toSorted(byPriority);
 				if (count >= askSorted.length) {
 					return { ok: true, value: askSorted };
 				}
@@ -184,26 +184,8 @@ export class Orderbook {
 			return { ok: false, error: "No ask orders in the book" };
 		}
 
-		const bestBid = this.bids.reduce((best, current) => {
-			if (current.price > best.price) {
-				return current;
-			} else if (current.price === best.price && current.timestamp < best.timestamp) {
-				return current;
-			} else {
-				return best;
-			}
-		}, this.bids[0]);
-
-		const bestAsk = this.asks.reduce((best, current) => {
-			if (current.price < best.price) {
-				return current;
-			} else if (current.price === best.price && current.timestamp < best.timestamp) {
-				return current;
-			} else {
-				return best;
-			}
-		}, this.asks[0]);
-
+		const bestBid = this.bids.toSorted(byPriority)[0]
+		const bestAsk = this.asks.toSorted(byPriority)[0]
 		const bidsQuantity = this.bids.reduce((total, current) => total + current.quantity, 0);
 		const asksQuantity = this.asks.reduce((total, current) => total + current.quantity, 0);
 		const bidsTotalPrice = this.bids.reduce((total, current) => total + current.value, 0);
@@ -263,14 +245,11 @@ export class Orderbook {
  * @param price the price
  * @returns boolean
  */
-export function canMatch(toMatch: Order, price: number): Result<boolean, string> {
-	if (price <= 0) {
-		return { ok: false, error: "Price has to be greater than 0" };
-	}
+export function canMatch(toMatch: Order, price: number): boolean {
 	if (toMatch.type === "bid") {
-		return { ok: true, value: price <= toMatch.price };
+		return price <= toMatch.price
 	} else {
-		return { ok: true, value: price >= toMatch.price };
+		return price >= toMatch.price
 	}
 }
 
@@ -311,7 +290,7 @@ export function availableLiquidity(incoming: Order, opposite: Order[]): number {
 	let liquidity = 0
 	for (const order of opposite.toSorted(byPriority)) {
 		const m = canMatch(order, incoming.price)
-		if ( !m.ok || !m.value) break
+		if (!m) break
 		liquidity += order.quantity
 	}
 	return liquidity

@@ -141,35 +141,27 @@ const sampleAsk: Order = { id: 1, type: "ask", price: 100, quantity: 1, value: 1
 describe("canMatch", () => {
 	test("above bid", () => {
 		const result = canMatch(sampleBid, 101);
-		expect(result).toEqual({ ok: true, value: false });
+		expect(result).toEqual(false);
 	});
 	test("at bid", () => {
 		const result = canMatch(sampleBid, 100);
-		expect(result).toEqual({ ok: true, value: true });
+		expect(result).toEqual(true);
 	});
 	test("below bid", () => {
 		const result = canMatch(sampleBid, 99);
-		expect(result).toEqual({ ok: true, value: true });
+		expect(result).toEqual(true);
 	});
 	test("above ask", () => {
 		const result = canMatch(sampleAsk, 101);
-		expect(result).toEqual({ ok: true, value: true });
+		expect(result).toEqual(true);
 	});
 	test("at ask", () => {
 		const result = canMatch(sampleAsk, 100);
-		expect(result).toEqual({ ok: true, value: true });
+		expect(result).toEqual(true);
 	});
 	test("below ask", () => {
 		const result = canMatch(sampleAsk, 99);
-		expect(result).toEqual({ ok: true, value: false });
-	});
-	test("invalid price", () => {
-		const result = canMatch(sampleAsk, 0);
-		expect(result).toEqual({ ok: false, error: "Price has to be greater than 0" });
-	});
-	test("invalid price 2", () => {
-		const result = canMatch(sampleAsk, -1);
-		expect(result).toEqual({ ok: false, error: "Price has to be greater than 0" });
+		expect(result).toEqual(false);
 	});
 });
 
