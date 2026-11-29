@@ -102,10 +102,24 @@ From interviewing a trader, I found out that a feature that would be valuable fo
 #### Error Criteria
 * Error if there are no transactions to show.
 
+## Final Design
 
-### Project Specification
+### Main classes and methods, and dependencies
 
-The project specifications can be found in [ELMS](https://elms.ltic.ubc.ca/#/2026w1/cpsc-210/project).
+The main class is the Orderbook class. It holds almost all of the logic of the book. 
+
+### Strengths of design
+
+#### 1. It is easy to add new Time in Force instructions
+To add a TIF instructions, you only need to add it to the TIF type, and add a branch in the add order function. So it is only extension, nothing needs to be modified.
+#### 2.
+
+### Weaknesses design
+
+#### 1.
+
+
+#### 2.
 
 ### Repository Mechanics
 
