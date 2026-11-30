@@ -167,6 +167,7 @@ The addOrder method does too much. It validates input, checks the TIF, does the 
 isTif lives in classes.ts which causes many other things to depend on classes.ts when they only need isTif. It would be a better choice for isTif to live in types.ts with the TIF type.
 
 ## Demo video
+https://youtu.be/WIQeR-Crsk4 
 
 ### Repository Mechanics
 
