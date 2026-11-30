@@ -63,8 +63,8 @@ From interviewing a trader, I found out that a feature that would be valuable fo
 
 #### Error Criteria:
 
-* Given an orderBook with no ask orders, when I ask for the best ask, I get an error message.
-* Given an orderBook with no bid orders, when I ask for the best bid, I get an error message.
+* Given an orderBook with no ask orders, when I ask for the best ask, I get an error message. (Interpreted by frontend as an empty table)
+* Given an orderBook with no bid orders, when I ask for the best bid, I get an error message. (Interpreted by frontend as an empty table)
 
 ### Story 5: Closing
 #### Statement
@@ -99,7 +99,7 @@ From interviewing a trader, I found out that a feature that would be valuable fo
 #### Success Criteria
 * A graph shows all the visible transaction and their price level in a certain amount of time.
 #### Error Criteria
-* Error if there are no transactions to show.
+* Error if there are no transactions to show. (Interpreted by Frontend as an empty graph)
 
 ## Final Design
 
