@@ -3,6 +3,9 @@
 
 An order book lists all the bid (buy) and ask (sell) orders of a stock or finanacial objects, and the history of completed transactions. This application is for market makers, traders, investors. It allows market makers to create an order book, and traders and investors to put up ask and bid orders in order to buy and sell stocks. I also has features to get a general analytics of the orderbook such as the total volume of orders.
 
+## Demo video
+https://youtu.be/WIQeR-Crsk4 
+
 ## User Interview
 
 From interviewing a trader, I found out that a feature that would be valuable for them would be to find the top bid or ask orders in the book. This helps the traders see the depth of the market. If the top five orders are all a similar price and have a big volume, then a trader is confident that buying or selling won't move the price too much. But if in the top five, the first order has a vastly different price and a small volume, then clearing that order could collapse the price of the stock. As a result of this interview, I added the viewTopOrders feature that allows the user to see the top bid or ask orders in the book.
@@ -165,13 +168,4 @@ The addOrder method does too much. It validates input, checks the TIF, does the 
 
 #### 3. isTif lives in classes.ts
 isTif lives in classes.ts which causes many other things to depend on classes.ts when they only need isTif. It would be a better choice for isTif to live in types.ts with the TIF type.
-
-## Demo video
-https://youtu.be/WIQeR-Crsk4 
-
-### Repository Mechanics
-
-The mechanics of working with this repository can be found in [DEV.md](DEV.md).
-
-For Phase 1 you will mainly edit this file and add new model files to your `src/` directory and test files in your `test/` directory.Most of the provided files will be used in Phase 2 and Phase 3 (specifically the Framework files, described in [FRAMEWORK.md](FRAMEWORK.md)). 
 
