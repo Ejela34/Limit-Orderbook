@@ -66,7 +66,7 @@ export function totalsOf(orders: Order[]): Totals {
 }
 
 /**
- * One line for under a table, such as "Total: 12 units ($345.00)".
+ * One line for the top of a table, such as "Total: 12 units ($345.00)".
  */
 export function describeTotals(totals: Totals): string {
 	return "Total: " + totals.quantity + (totals.quantity === 1 ? " unit" : " units") + " ($" + totals.value.toFixed(2) + ")";
