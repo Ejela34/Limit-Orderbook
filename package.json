@@ -1,14 +1,7 @@
 {
-  "//": [
-    "This is your 210 project's package.json file.",
-    "You can modify this file to add your own dependencies",
-    "and scripts. This is because the project isn't autograded.",
-    "It has the same packages as the labs, without the course",
-    "toolkit. The Result type is in src/result.ts."
-  ],
-  "name": "cpsc210-project",
-  "version": "0.0.1",
-  "author": "YOU!",
+  "name": "Eliam's Limit Orderbook",
+  "version": "0.1.0",
+  "author": "Eliam Crespin Mirabaud",
   "license": "UNLICENSED",
   "private": true,
   "scripts": {
