@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "main",
-  "nextOrderId": 230,
+  "nextOrderId": 231,
   "bids": [
     {
       "id": 217,
@@ -47,6 +47,15 @@
       "value": 612,
       "timestamp": 1795995332712,
       "timeInForce": "GTC"
+    },
+    {
+      "id": 230,
+      "type": "bid",
+      "price": 107.5,
+      "quantity": 2,
+      "value": 215,
+      "timestamp": 1798591852156,
+      "timeInForce": "GTC"
     }
   ],
   "asks": [
@@ -75,8 +84,7 @@
       "quantity": 12,
       "value": 1332,
       "timestamp": 1798589522883,
-      "timeInForce": "GTD",
-      "expiresAt": 1798617600000
+      "timeInForce": "GTD"
     }
   ],
   "transactions": [

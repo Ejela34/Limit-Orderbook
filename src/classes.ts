@@ -130,6 +130,7 @@ export class Orderbook {
 	 * @returns the top orders, or an error message
 	 */
 	public viewTopOrders(side: OrderType, count: number): Result<Order[], string> {
+		this.expireOrders(this.now())
 		if (count <= 0 || !Number.isInteger(count)) {
 			return { ok: false, error: "count must be a positive integer" };
 		} else {
@@ -156,6 +157,7 @@ export class Orderbook {
 	 * @returns the cancelled order (with its remaining quantity), or an error if no open order has that id
 	 */
 	public cancelOrder(id: number): Result<Order, string> {
+		this.expireOrders(this.now())
 		for (const side of [this.bids, this.asks]) {
 			const index = side.findIndex((order: Order): boolean => order.id === id);
 			if (index >= 0) {
@@ -177,6 +179,7 @@ export class Orderbook {
 	 * Creates a summary of the orderbook, including best bid and ask, total quantities and prices.
 	 */
 	public getSummary(): Result<Summary, string> {
+		this.expireOrders(this.now())
 		if (this.bids.length === 0) {
 			return { ok: false, error: "No bid orders in the book" };
 		}

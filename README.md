@@ -56,7 +56,7 @@ pnpm test
 - **Frontend:** a TypeScript dashboard using Chart.js
 - **Testing:** Vitest
 
-See the [API reference](API.md) and [design notes](designnotes.md).
+See the [API reference](API.md) and [design notes](DesignNotes.md).
 
 ## Possible improvements
 
