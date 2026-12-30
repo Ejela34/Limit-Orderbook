@@ -2,7 +2,7 @@
 /* GENAI DISCLOSURE: Cannot delineate because its a my code reworked by gen AI and a gen AI code reworked by me */
 
 import { join } from "node:path";
-import { Orderbook } from "../classes";
+import { isTif, Orderbook } from "../classes";
 import { err, ok, type Result } from "../result";
 import type { Clock, Order, OrderbookData, OrderType, Transaction } from "../types";
 import { readJsonFile, writeJsonFile } from "./persistence";
@@ -60,7 +60,10 @@ export function parseOrder(raw: unknown, side: OrderType, where: string): Result
 	if (o.value !== o.price * o.quantity) {
 		return err(where + " value does not equal price * quantity");
 	}
-	return ok({ id: o.id, type: side, price: o.price, quantity: o.quantity, value: o.value, timestamp: o.timestamp });
+	if (typeof o.timeInForce !== "string" || !isTif(o.timeInForce)) {
+		return err(where + " has an invalid timeInForce")
+	}
+	return ok({ id: o.id, type: side, price: o.price, quantity: o.quantity, value: o.value, timestamp: o.timestamp, timeInForce: o.timeInForce });
 }
 
 /**

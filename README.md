@@ -1,4 +1,7 @@
 # Order book simulator
+
+### Start the app by running `pnpm start` in the terminal.
+
 ## Description
 
 An order book lists all the bid (buy) and ask (sell) orders of a stock or finanacial objects, and the history of completed transactions. This application is for market makers, traders, investors. It allows market makers to create an order book, and traders and investors to put up ask and bid orders in order to buy and sell stocks. I also has features to get a general analytics of the orderbook such as the total volume of orders.

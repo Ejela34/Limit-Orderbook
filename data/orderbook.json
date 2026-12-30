@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "main",
-  "nextOrderId": 229,
+  "nextOrderId": 230,
   "bids": [
     {
       "id": 217,
@@ -67,6 +67,16 @@
       "value": 660,
       "timestamp": 1795995580229,
       "timeInForce": "GTC"
+    },
+    {
+      "id": 229,
+      "type": "ask",
+      "price": 111,
+      "quantity": 12,
+      "value": 1332,
+      "timestamp": 1798589522883,
+      "timeInForce": "GTD",
+      "expiresAt": 1798617600000
     }
   ],
   "transactions": [
